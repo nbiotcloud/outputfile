@@ -537,11 +537,11 @@ def test_existing_check_content(filepath):
         file.write(MARS)
 
     with open_(filepath, existing=Existing.CHECK) as file:
-        file.write(MARS)
+        file.write(MARS)  # Same content, should succeed
     assert filepath.read_text() == MARS
     assert file.state == State.IDENTICAL
 
     with open_(filepath, existing=Existing.CHECK) as file:
-        file.write(WORLD)
+        file.write(WORLD)  # New content, should fail
     assert filepath.read_text() == MARS
     assert file.state == State.FAILED

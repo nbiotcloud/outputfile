@@ -17,3 +17,131 @@ Installing it is pretty easy:
 ```bash
 pip install outputfile
 ```
+
+## Usage
+
+`ouputfile` is a wrapper around the built-in `open` function, which preserves the
+timestamp of a file, if the content did not change. This is useful for build systems, which rely on timestamps to determine if a file needs to be rebuilt.
+
+``outputfile.open_`` behaves identical to ``open(..., mode="w")``:
+
+    >>> from outputfile import open_, Existing
+    >>> from pathlib import Path
+    >>> filepath = Path('file.txt')
+    >>> with open_(filepath) as file:
+    ...     file.write("foo")
+
+but the timestamp stays the same, if the file content did not change:
+
+    >>> mtime = filepath.stat().st_mtime
+    >>> with open_(filepath) as file:
+    ...     file.write("foo")
+    >>> mtime - filepath.stat().st_mtime
+    0.0
+
+
+The ``state`` attribute details the file handling status:
+
+    >>> otherpath = Path('other.txt')
+    >>> # first write
+    >>> with open_(otherpath) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'CREATED'
+    >>> # same write
+    >>> with open_(otherpath) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'IDENTICAL'
+    >>> # other write
+    >>> with open_(otherpath) as file:
+    ...     file.write("bar")
+    >>> file.state.name
+    'UPDATED'
+
+The argument [``existing``](#outputfile.Existing) defines the update strategy.
+
+
+| ``Existing`` | ``write()`` | File Content | File Timestamp | State |
+|------------- | ------- | ------------ | -------------- | ----- |
+| [``Existing.KEEP_TIMESTAMP``](#outputfile.Existing.KEEP_TIMESTAMP) (Default) | new file or new content | updated | updated | ``CREATED``/``UPDATED`` |
+| [``Existing.KEEP_TIMESTAMP``](#outputfile.Existing.KEEP_TIMESTAMP) (Default) | same content | up-to-date | kept | ``IDENTICAL`` |
+| [``Existing.KEEP``](#outputfile.Existing.KEEP) | new file or new content | not updated | kept | ``EXISTING`` |
+| [``Existing.KEEP``](#outputfile.Existing.KEEP) | same content | not updated | kept | ``EXISTING`` |
+| [``Existing.OVERWRITE``](#outputfile.Existing.OVERWRITE) | new file or new content | updated | updated | ``CREATED``/``OVERWRITTEN`` |
+| [``Existing.OVERWRITE``](#outputfile.Existing.OVERWRITE) | same content | updated | updated | ``OVERWRITTEN`` |
+| [``Existing.CHECK``](#outputfile.Existing.CHECK) | new file or new content | not updated | kept | ``FAILED`` |
+| [``Existing.CHECK``](#outputfile.Existing.CHECK) | same content | not updated | kept | ``IDENTICAL`` |
+| [``Existing.ERROR``](#outputfile.Existing.ERROR) | new file | updated | kept | ``CREATED`` |
+| [``Existing.ERROR``](#outputfile.Existing.ERROR) | new or same content | not updated | kept | ``FAILED`` |
+
+
+Example [``Existing.KEEP``](#outputfile.Existing.KEEP):
+
+    >>> keep = Path('keep.txt')
+    >>> # first write
+    >>> with open_(keep, existing=Existing.KEEP) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'CREATED'
+    >>> # same write
+    >>> with open_(keep, existing=Existing.KEEP) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'EXISTING'
+    >>> # other write
+    >>> with open_(keep, existing=Existing.KEEP) as file:
+    ...     file.write("bar")
+    >>> file.state.name
+    'EXISTING'
+
+Example [``Existing.OVERWRITE``](#outputfile.Existing.OVERWRITE):
+
+    >>> overwrite = Path('overwrite.txt')
+    >>> # first write
+    >>> with open_(overwrite, existing=Existing.OVERWRITE) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'CREATED'
+    >>> # same write
+    >>> with open_(overwrite, existing=Existing.OVERWRITE) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'OVERWRITTEN'
+    >>> # other write
+    >>> with open_(overwrite, existing=Existing.OVERWRITE) as file:
+    ...     file.write("bar")
+    >>> file.state.name
+    'OVERWRITTEN'
+
+Example [``Existing.CHECK``](#outputfile.Existing.CHECK):
+
+    >>> check = Path('check.txt')
+    >>> # first write - which will be checked
+    >>> with open_(check) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'CREATED'
+    >>> # same write
+    >>> with open_(check, existing=Existing.CHECK) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'IDENTICAL'
+    >>> # other write
+    >>> with open_(check, existing=Existing.CHECK) as file:
+    ...     file.write("bar")
+    >>> file.state.name
+    'FAILED'
+
+    A missing file is also considered a failure:
+
+    >>> check = Path('missing.txt')
+    >>> with open_(check, existing=Existing.CHECK) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'FAILED'
+
+
+## API
+
+::: outputfile
