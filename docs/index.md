@@ -73,7 +73,7 @@ The argument [``existing``](#outputfile.Existing) defines the update strategy.
 | [``Existing.CHECK``](#outputfile.Existing.CHECK) | new file or new content | not updated | kept | ``FAILED`` |
 | [``Existing.CHECK``](#outputfile.Existing.CHECK) | same content | not updated | kept | ``IDENTICAL`` |
 | [``Existing.ERROR``](#outputfile.Existing.ERROR) | new file | updated | kept | ``CREATED`` |
-| [``Existing.ERROR``](#outputfile.Existing.ERROR) | new or same content | not updated | kept | ``CREATED`` (throws ```FileExistingError```) |
+| [``Existing.ERROR``](#outputfile.Existing.ERROR) | new or same content | not updated | kept | ``CREATED`` (throws ```FileExistsError```) |
 
 
 Example [``Existing.KEEP``](#outputfile.Existing.KEEP):
