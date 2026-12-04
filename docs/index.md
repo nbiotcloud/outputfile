@@ -73,7 +73,7 @@ The argument [``existing``](#outputfile.Existing) defines the update strategy.
 | [``Existing.CHECK``](#outputfile.Existing.CHECK) | new file or new content | not updated | kept | ``FAILED`` |
 | [``Existing.CHECK``](#outputfile.Existing.CHECK) | same content | not updated | kept | ``IDENTICAL`` |
 | [``Existing.ERROR``](#outputfile.Existing.ERROR) | new file | updated | kept | ``CREATED`` |
-| [``Existing.ERROR``](#outputfile.Existing.ERROR) | new or same content | not updated | kept | ``FAILED`` |
+| [``Existing.ERROR``](#outputfile.Existing.ERROR) | new or same content | not updated | kept | ``CREATED`` (throws ```FileExistingError```) |
 
 
 Example [``Existing.KEEP``](#outputfile.Existing.KEEP):
@@ -141,6 +141,23 @@ Example [``Existing.CHECK``](#outputfile.Existing.CHECK):
     >>> file.state.name
     'FAILED'
 
+Example [``Existing.ERROR``](#outputfile.Existing.ERROR):
+
+    >>> error = Path('error.txt')
+    >>> # first create the file - this should succeed
+    >>> with open_(error, existing=Existing.ERROR) as file:
+    ...     file.write("foo")
+    >>> file.state.name
+    'CREATED'
+    >>> # now try to write again - this is supposed to fail
+    >>> # the operation will throw an error and keeps the state as CREATED
+    >>> try:
+    ...    with open_(error, existing=Existing.ERROR):
+    ...         file.write("bar")
+    ... except FileExistsError:
+    ...     pass
+    >>> file.state.name
+    'CREATED'
 
 ## API
 
