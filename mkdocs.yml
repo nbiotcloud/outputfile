@@ -29,8 +29,7 @@ nav:
   - Home:
       - Welcome to OUTPUTFILE: index.md
       - Contributing: contributing.md
-  - API:
-      - Overview: api.md
+
 
 plugins:
   - search
