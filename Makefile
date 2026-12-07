@@ -14,7 +14,7 @@ help:  ## [DEFAULT] Show this help
 .PHONY: all
 all:  ## Do everything taggged with [ALL] below
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | grep "\[ALL\]" | grep -v "^all" | awk 'BEGIN {FS = ":.*?##"}; {printf "%s ", $$1}' | xargs make
-	@echo "\n    ${_GREEN}${_BOLD}PASS${_NORM}\n"
+	@echo -e "\n    ${_GREEN}${_BOLD}PASS${_NORM}\n"
 
 
 .PHONY: pre-commit
@@ -28,7 +28,7 @@ pre-commit: .venv/.valid .git/hooks/pre-commit ## [ALL] Run 'pre-commit' on all 
 .PHONY: test
 test: .venv/.valid ## [ALL] Run Unittests via 'pytest' with {PYTEST_OPTIONS}
 	${ENV} pytest -vv ${PYTEST_OPTIONS}
-	@echo  "See coverage report:\n\n    file://${PWD}/htmlcov/index.html\n"
+	@echo -e "See coverage report:\n\n    file://${PWD}/htmlcov/index.html\n"
 
 
 .PHONY: checktypes
@@ -37,13 +37,13 @@ checktypes: .venv/.valid ## [ALL] Run Type-Checking via 'mypy'
 
 
 .PHONY: doc
-doc: .venv/.valid ## [ALL] Build Documentation via 'mkdocs'
-	${ENV} mkdocs build --strict
+doc: .venv/.valid ## [ALL] Build Documentation via 'properdocs'
+	${ENV} properdocs build --strict
 
 
 .PHONY: doc-serve
-doc-serve: .venv/.valid ## Start Local Documentation Server via 'mkdocs'
-	${ENV} mkdocs serve --no-strict
+doc-serve: .venv/.valid ## Start Local Documentation Server via 'properdocs'
+	${ENV} properdocs serve --no-strict
 
 
 .PHONY: code
@@ -53,7 +53,7 @@ code:  ## Start Visual Studio Code
 
 .PHONY: clean
 clean:  ## Remove everything mentioned by '.gitignore' file
-	git clean -xdf
+	git clean -Xdf
 
 
 .PHONY: distclean
