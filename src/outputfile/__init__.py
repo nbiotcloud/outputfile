@@ -53,7 +53,7 @@ class Existing(Enum):
     ERROR = "error"
     """Keep any existing file content and timestamp - never overwrite anything, report existing files as error."""
     OVERWRITE = "overwrite"
-    """Always overwrite any existing file content and timestamp - identical behavior as python's `open`."""
+    """Always overwrite any existing file content and timestamp - identical behavior as python's ``open()``."""
     CHECK = "check"
     """Check if the file content is identical, but never overwrite anything, report `FAILED` if content differs."""
 

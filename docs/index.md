@@ -35,7 +35,7 @@ but the timestamp stays the same, if the file content did not change:
 
     >>> mtime = filepath.stat().st_mtime
     >>> with open_(filepath) as file:
-    ...     file.write("foo")
+    ...     file.write("foo") # write same content
     >>> mtime - filepath.stat().st_mtime
     0.0
 

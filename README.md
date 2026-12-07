@@ -36,7 +36,7 @@ but the timestamp stays the same, if the file content did not change:
 
     >>> mtime = filepath.stat().st_mtime
     >>> with open_(filepath) as file:
-    ...     file.write("foo")
+    ...     file.write("foo") # write same content
     >>> mtime - filepath.stat().st_mtime
     0.0
 
@@ -69,3 +69,11 @@ Example:
 
 For other strategies for handling of existing files, check out the Documentation:
 https://outputfile.readthedocs.io/en/stable/#outputfile.Existing
+
+| ``open_(..., existing=Existing.<MODE>)`` | Description |
+| --- | --- |
+| [``KEEP_TIMESTAMP``](https://outputfile.readthedocs.io/en/stable/#outputfile.Existing.KEEP_TIMESTAMP) | Always update file content but keep timestamp if content is identical - default behavior. |
+| [``KEEP``](https://outputfile.readthedocs.io/en/stable/#outputfile.Existing.KEEP) | Keep any existing file content and timestamp - never overwrite anything. |
+| [``ERROR``](https://outputfile.readthedocs.io/en/stable/#outputfile.Existing.ERROR) | Keep any existing file content and timestamp - never overwrite anything, report existing files as error. |
+| [``OVERWRITE``](https://outputfile.readthedocs.io/en/stable/#outputfile.Existing.KEEP_TIMESTAMP.OVERWRITE) | Always overwrite any existing file content and timestamp - identical behavior as python's ``open()``. |
+| [``CHECK``](https://outputfile.readthedocs.io/en/stable/#outputfile.Existing.CHECK) | Check if the file content is identical, but never overwrite anything, report FAILED if content differs. |
