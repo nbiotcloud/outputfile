@@ -53,7 +53,7 @@ code:  ## Start Visual Studio Code
 
 .PHONY: clean
 clean:  ## Remove everything mentioned by '.gitignore' file
-	git clean -xdf
+	git clean -Xdf
 
 
 .PHONY: distclean
