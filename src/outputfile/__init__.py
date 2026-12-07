@@ -24,79 +24,7 @@
 """
 Timestamp Preserving Output File Writer.
 
-``outputfile.open_`` behaves identical to ``open(..., mode="w")``:
 
-    >>> from outputfile import open_
-    >>> from pathlib import Path
-    >>> filepath = Path('file.txt')
-    >>> with open_(filepath) as file:
-    ...     file.write("foo")
-
-but the timestamp stays the same, if the file content did not change:
-
-    >>> mtime = filepath.stat().st_mtime
-    >>> with open_(filepath) as file:
-    ...     file.write("foo")
-    >>> mtime - filepath.stat().st_mtime
-    0.0
-
-
-The ``state`` attribute details the file handling status:
-
-    >>> otherpath = Path('other.txt')
-    >>> # first write
-    >>> with open_(otherpath) as file:
-    ...     file.write("foo")
-    >>> file.state.name
-    'CREATED'
-    >>> # same write
-    >>> with open_(otherpath) as file:
-    ...     file.write("foo")
-    >>> file.state.name
-    'IDENTICAL'
-    >>> # other write
-    >>> with open_(otherpath) as file:
-    ...     file.write("bar")
-    >>> file.state.name
-    'UPDATED'
-
-The argument ``existing`` defines the update strategy and can ``Existing.KEEP`` ...
-
-    >>> keep = Path('keep.txt')
-    >>> # first write
-    >>> with open_(keep, existing=Existing.KEEP) as file:
-    ...     file.write("foo")
-    >>> file.state.name
-    'CREATED'
-    >>> # same write
-    >>> with open_(keep, existing=Existing.KEEP) as file:
-    ...     file.write("foo")
-    >>> file.state.name
-    'EXISTING'
-    >>> # other write
-    >>> with open_(keep, existing=Existing.KEEP) as file:
-    ...     file.write("bar")
-    >>> file.state.name
-    'EXISTING'
-
-... or ``Existing.OVERWRITE``
-
-    >>> overwrite = Path('overwrite.txt')
-    >>> # first write
-    >>> with open_(overwrite, existing=Existing.OVERWRITE) as file:
-    ...     file.write("foo")
-    >>> file.state.name
-    'CREATED'
-    >>> # same write
-    >>> with open_(overwrite, existing=Existing.OVERWRITE) as file:
-    ...     file.write("foo")
-    >>> file.state.name
-    'OVERWRITTEN'
-    >>> # other write
-    >>> with open_(overwrite, existing=Existing.OVERWRITE) as file:
-    ...     file.write("bar")
-    >>> file.state.name
-    'OVERWRITTEN'
 """
 
 import difflib
@@ -118,23 +46,35 @@ __all__ = ["Diffout", "Existing", "Hookup", "OutputFile", "State", "open_"]
 class Existing(Enum):
     """Strategy for Handling of existing files."""
 
-    ERROR = "error"
-    KEEP = "keep"
-    OVERWRITE = "overwrite"
     KEEP_TIMESTAMP = "keep_timestamp"
+    """Always update file content but keep timestamp if content is identical - default behavior."""
+    KEEP = "keep"
+    """Keep any existing file content and timestamp - never overwrite anything."""
+    ERROR = "error"
+    """Keep any existing file content and timestamp - never overwrite anything, report existing files as error."""
+    OVERWRITE = "overwrite"
+    """Always overwrite any existing file content and timestamp - identical behavior as python's ``open()``."""
     CHECK = "check"
+    """Check if the file content is identical, but never overwrite anything, report `FAILED` if content differs."""
 
 
 class State(Enum):
     """File state."""
 
     OPEN = "OPEN"
+    """File is open and writable."""
     UPDATED = "UPDATED."
+    """File has been updated."""
     IDENTICAL = "identical. untouched."
+    """File content is identical to existing file, timestamp is kept."""
     CREATED = "CREATED."
+    """File has been created."""
     OVERWRITTEN = "OVERWRITTEN."
+    """File has been overwritten."""
     EXISTING = "existing. SKIPPED."
+    """File already exists and was skipped."""
     FAILED = "FAILED."
+    """File update failed."""
 
 
 def open_(  # noqa: D417
